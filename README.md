@@ -14,12 +14,30 @@ Two things:
    The image shipped no theme at all; without one every cursor lookup
    fell back to Hyprland's embedded arrow.
 
+
+## Krypton tooling (current)
+
+`krypton/` is the pure-Krypton cursor stack: an Xcursor reader/writer, the
+KryptOS Minimal theme generator, a hyprcursor (ZIP + PNG) writer, and the
+`kryocursor` CLI. It replaces `tools/gen-theme.py` and
+`tools/gen-hyprcursor-theme.py`; KryptOS builds it in `ch29-apps.sh` and uses
+it to generate `/usr/share/icons/kryptos-cursors` at image-build time.
+
+    KRYPTON_ROOT=/usr/local/krypton krypton/build.sh
+    krypton/build/kryocursor generate /usr/share/icons kryptos-cursors 24,48
+
+See `krypton/README.md` for customization (sizes, hotspots, animation, PPM
+import/export). KryptOS patches Hyprland to use hyprcursor only, so the old C
+`src/xcursor.c` shim is retired and no libXcursor is built or shipped.
+
 ## Layout
 
     include/X11/Xcursor/Xcursor.h   public header (Xlib-free)
-    src/xcursor.c                   implementation
-    tools/gen-theme.py              theme generator
-    tests/test_xcursor.c            headless smoke test
+    src/xcursor.c                   retired libXcursor ABI shim (not built)
+    krypton/                        pure-Krypton cursor tooling + tests
+    tools/gen-theme.py              legacy generator (superseded by krypton/)
+    tools/gen-hyprcursor-theme.py   legacy generator (superseded by krypton/)
+    tests/test_xcursor.c            C smoke test for the ABI shim
 
 ## Verify
 
